@@ -1,0 +1,44 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+# 1. محاولة تحميل البيانات مع معالجة الخطأ
+try:
+    df = pd.read_csv("heart.csv")
+    print("✅ تم تحميل الملف بنجاح!")
+    
+    # التحقق الأولي
+    print(df.info())
+    
+    # 2. المتابعة فقط في حال نجاح التحميل
+    # فحص القيم المفقودة
+    print("\nالقيم المفقودة:\n", df.isnull().sum())
+
+    # 3. استكشاف البيانات (EDA)
+    plt.figure(figsize=(6, 4))
+    sns.countplot(x='target', data=df)
+    plt.title("توزيع الإصابة بأمراض القلب (1 = مصاب، 0 = غير مصاب)")
+    plt.show()
+
+    # 4. تقسيم البيانات
+    X = df.drop('target', axis=1)
+    y = df['target']
+
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=1)
+
+    # 5. التقييس (Scaling)
+    scaler = StandardScaler()
+    X_train = scaler.fit_transform(X_train)
+    X_test = scaler.transform(X_test)
+    
+    print("\n✅ تم تجهيز البيانات وتقسيمها بنجاح.")
+
+except FileNotFoundError:
+    print("❌ خطأ: ملف 'heart.csv' غير موجود. تأكد من رفع الملف في نفس مسار الكود.")
+except Exception as e:
+    print(f"❌ حدث خطأ غير متوقع: {e}")
+
+# الآن، أي كود خارج الـ try block لن يعمل إلا إذا تم تعريف df بنجاح
